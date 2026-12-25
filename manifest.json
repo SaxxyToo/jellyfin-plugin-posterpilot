@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "6f3c1b52-0c3e-4a57-9d0b-2f1a7be0c9d4",
+    "name": "PosterPilot",
+    "overview": "MediUX and ThePosterDB artwork in Jellyfin's image search",
+    "description": "Adds artwork from your PosterPilot server to Jellyfin's Edit images search.",
+    "owner": "SaxxyToo",
+    "category": "Metadata",
+    "imageUrl": "",
+    "versions": [
+      {
+        "version": "0.1.0.0",
+        "changelog": "First version.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/SaxxyToo/jellyfin-plugin-posterpilot/releases/download/v0.1.0.0/posterpilot_0.1.0.0.zip",
+        "checksum": "49aa5c340aa541a2e41c8e5b895c3708",
+        "timestamp": "2026-12-25T20:28:25Z"
+      }
+    ]
+  }
+]

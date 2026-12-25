@@ -9,7 +9,7 @@
             <div class="inputContainer">
                 <label class="inputLabel inputLabelUnfocused" for="PosterPilotAddress">Picker address</label>
                 <input id="PosterPilotAddress" type="url" is="emby-input" autocomplete="off" />
-                <div class="fieldDescription">From PosterPilot's settings. Both Jellyfin and your browser must be able to open it. Keep it private.</div>
+                <div class="fieldDescription">From PosterPilot's Settings, Server tab. Only Jellyfin has to reach it, so with both in the same Docker network you can replace the start with http://posterpilot:3000. Keep it private.</div>
             </div>
             <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Save</span></button>
         </form>

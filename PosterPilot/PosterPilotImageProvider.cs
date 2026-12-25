@@ -7,17 +7,18 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using MediaBrowser.Common.Net;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Providers;
+using Microsoft.AspNetCore.Http;
 
 namespace Jellyfin.Plugin.PosterPilot;
 
-public class PosterPilotImageProvider(IHttpClientFactory httpClientFactory) : IRemoteImageProvider, IHasOrder
+public class PosterPilotImageProvider(IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContext)
+    : IRemoteImageProvider, IHasOrder
 {
     private sealed record PickerImage(
         string Path, string Type, string Label, string? Language, int? Width, int? Height);
@@ -36,22 +37,21 @@ public class PosterPilotImageProvider(IHttpClientFactory httpClientFactory) : IR
 
     public async Task<IEnumerable<RemoteImageInfo>> GetImages(BaseItem item, CancellationToken cancellationToken)
     {
-        if (!Uri.TryCreate(Plugin.Instance?.Configuration.Address?.Trim(), UriKind.Absolute, out var address)
-            || RequestPath(item) is not { } path)
+        if (PosterPilotServer.PickerAddress is not { } address || RequestPath(item) is not { } path)
         {
             return [];
         }
 
-        var client = httpClientFactory.CreateClient(NamedClient.Default);
+        var client = httpClientFactory.CreateClient(PosterPilotServer.ClientName);
         var response = await client
-            .GetFromJsonAsync<PickerResponse>($"{address.AbsoluteUri.TrimEnd('/')}/{path}", cancellationToken)
+            .GetFromJsonAsync<PickerResponse>($"{address}/{path}", cancellationToken)
             .ConfigureAwait(false);
         var images = response?.Images ?? [];
         return images.Select((image, index) => new RemoteImageInfo
         {
             // Shown under the image, so it says who made it. Jellyfin's page treats it as HTML.
             ProviderName = string.Concat(image.Label.Where(character => !"<>&\"'".Contains(character))),
-            Url = new Uri(address, image.Path).AbsoluteUri,
+            Url = PosterPilotServer.PublicImageUrl(image.Path, httpContext.HttpContext?.Request),
             Type = image.Type == "Backdrop" ? ImageType.Backdrop : ImageType.Primary,
             Language = image.Language,
             Width = image.Width,
