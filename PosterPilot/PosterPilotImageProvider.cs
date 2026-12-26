@@ -37,6 +37,14 @@ public class PosterPilotImageProvider(IHttpClientFactory httpClientFactory, IHtt
 
     public async Task<IEnumerable<RemoteImageInfo>> GetImages(BaseItem item, CancellationToken cancellationToken)
     {
+        // Only for somebody looking at the image picker. A library scan with this source ticked
+        // would otherwise make PosterPilot search every title, for images it then never gets.
+        var request = httpContext.HttpContext?.Request;
+        if (request?.Path.Value?.EndsWith("/RemoteImages", StringComparison.OrdinalIgnoreCase) != true)
+        {
+            return [];
+        }
+
         if (PosterPilotServer.PickerAddress is not { } address || RequestPath(item) is not { } path)
         {
             return [];
@@ -51,7 +59,7 @@ public class PosterPilotImageProvider(IHttpClientFactory httpClientFactory, IHtt
         {
             // Shown under the image, so it says who made it. Jellyfin's page treats it as HTML.
             ProviderName = string.Concat(image.Label.Where(character => !"<>&\"'".Contains(character))),
-            Url = PosterPilotServer.PublicImageUrl(image.Path, httpContext.HttpContext?.Request),
+            Url = PosterPilotServer.PublicImageUrl(image.Path, request),
             Type = image.Type == "Backdrop" ? ImageType.Backdrop : ImageType.Primary,
             Language = image.Language,
             Width = image.Width,
